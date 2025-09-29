@@ -379,9 +379,14 @@ DuckLakeCompactor::GenerateCompactionCommand(vector<DuckLakeCompactionFileEntry>
 		data_path = "";
 		if (path_result.size() > 1) {
 			// This means we have a hive partition.
+			vector<string> hive_path;
 			for (idx_t i = 0; i < path_result.size() - 1; i++) {
-				data_path += path_result[i];
+				if (!path_result[i].empty()) {
+					hive_path.push_back(path_result[i]);
+				}
 			}
+			data_path = StringUtil::Join(hive_path, catalog.Separator());
+
 			// If we do have a hive partition, let's verify all files have the same one.
 			for (idx_t i = 1; i < actionable_source_files.size(); i++) {
 				if (!StringUtil::Contains(actionable_source_files[i].file.data.path, data_path)) {
